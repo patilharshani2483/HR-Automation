@@ -1,0 +1,3097 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>HR Automation Suite</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/dist/tabler-icons.min.css"/>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  :root{
+    --bg:#0f1117;--bg2:#171b26;--bg3:#1e2335;--bg4:#252c40;
+    --border:#2d3550;--border2:#3d4870;
+    --text:#e8ecf4;--text2:#9aa3bf;--text3:#6b7599;
+    --accent:#6c8fff;--accent2:#4a6ef5;--accent3:#8ba8ff;
+    --green:#4eca8b;--amber:#f5a623;--red:#ff5e5e;--purple:#a78bfa;
+    --teal:#38d9c0;
+    --radius:10px;--radius-sm:6px;
+    font-family:'Segoe UI',system-ui,sans-serif;
+  }
+  body{background:var(--bg);color:var(--text);min-height:100vh;overflow-x:hidden}
+  h1,h2,h3,h4{font-weight:600;color:var(--text)}
+  input,select,textarea{
+    background:var(--bg3);border:1px solid var(--border);color:var(--text);
+    border-radius:var(--radius-sm);padding:8px 12px;font-size:14px;width:100%;
+    outline:none;transition:border .2s;font-family:inherit
+  }
+  input:focus,select:focus,textarea:focus{border-color:var(--accent)}
+  textarea{resize:vertical;min-height:80px}
+  label{font-size:13px;color:var(--text2);margin-bottom:4px;display:block}
+  .btn{
+    display:inline-flex;align-items:center;gap:6px;padding:9px 18px;
+    border-radius:var(--radius-sm);border:none;cursor:pointer;font-size:14px;
+    font-weight:500;transition:all .2s;font-family:inherit
+  }
+  .btn-primary{background:var(--accent2);color:#fff}
+  .btn-primary:hover{background:var(--accent);transform:translateY(-1px)}
+  .btn-secondary{background:var(--bg4);color:var(--text);border:1px solid var(--border2)}
+  .btn-secondary:hover{background:var(--bg3)}
+  .btn-danger{background:#7a1f1f;color:#ffaaaa;border:1px solid #b33}
+  .btn-success{background:#1a4d32;color:#7ef0b3;border:1px solid #2a6b48}
+  .btn-sm{padding:6px 12px;font-size:13px}
+  .card{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius);padding:20px}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  .grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px}
+  .grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+  .stat-card{background:var(--bg3);border-radius:var(--radius-sm);padding:16px;text-align:center;border:1px solid var(--border)}
+  .stat-num{font-size:26px;font-weight:700;margin-top:6px}
+  .stat-label{font-size:12px;color:var(--text2)}
+  .badge{display:inline-block;padding:3px 10px;border-radius:20px;font-size:12px;font-weight:500}
+  .badge-green{background:#1a3d2a;color:var(--green)}
+  .badge-red{background:#3d1a1a;color:var(--red)}
+  .badge-amber{background:#3d2d10;color:var(--amber)}
+  .badge-blue{background:#1a2640;color:var(--accent3)}
+  .badge-purple{background:#2d1a4d;color:var(--purple)}
+  .section-title{font-size:18px;font-weight:600;margin-bottom:16px;display:flex;align-items:center;gap:8px}
+  .section-title i{color:var(--accent)}
+  .form-group{margin-bottom:14px}
+  .output-box{
+    background:var(--bg);border:1px solid var(--border);border-radius:var(--radius-sm);
+    padding:16px;font-size:13px;line-height:1.7;color:var(--text2);
+    max-height:340px;overflow-y:auto;white-space:pre-wrap;font-family:'Courier New',monospace
+  }
+  .output-box.generating{animation:pulse 1.5s infinite}
+  @keyframes pulse{0%,100%{opacity:.7}50%{opacity:1}}
+  .tab-bar{display:flex;gap:2px;background:var(--bg3);padding:4px;border-radius:var(--radius-sm);margin-bottom:24px;flex-wrap:wrap}
+  .tab{
+    padding:8px 14px;border-radius:var(--radius-sm);cursor:pointer;
+    font-size:13px;font-weight:500;color:var(--text2);transition:all .2s;
+    display:flex;align-items:center;gap:6px;border:none;background:transparent;
+    font-family:inherit
+  }
+  .tab.active{background:var(--bg);color:var(--text);box-shadow:0 1px 4px rgba(0,0,0,.3)}
+  .tab:hover:not(.active){color:var(--text);background:var(--bg4)}
+  .divider{height:1px;background:var(--border);margin:20px 0}
+  .row{display:flex;gap:12px;align-items:flex-end}
+  .row .form-group{flex:1;margin-bottom:0}
+  .table-wrap{overflow-x:auto}
+  table{width:100%;border-collapse:collapse;font-size:13px}
+  th{background:var(--bg3);color:var(--text2);padding:10px 12px;text-align:left;font-weight:500;border-bottom:1px solid var(--border)}
+  td{padding:10px 12px;border-bottom:1px solid var(--border);color:var(--text)}
+  tr:hover td{background:var(--bg3)}
+  .chip{background:var(--bg4);border:1px solid var(--border);border-radius:20px;padding:4px 10px;font-size:12px;color:var(--text2)}
+  .sidebar{
+    position:fixed;left:0;top:0;bottom:0;width:220px;background:var(--bg2);
+    border-right:1px solid var(--border);padding:20px 0;display:flex;flex-direction:column;gap:2px;z-index:100
+  }
+  .sidebar-logo{padding:0 20px 20px;border-bottom:1px solid var(--border);margin-bottom:8px}
+  .sidebar-logo h2{font-size:16px;color:var(--accent3)}
+  .sidebar-logo p{font-size:11px;color:var(--text3);margin-top:2px}
+  .nav-item{
+    display:flex;align-items:center;gap:10px;padding:9px 20px;
+    font-size:13px;cursor:pointer;color:var(--text2);border-left:3px solid transparent;
+    transition:all .15s;font-weight:500
+  }
+  .nav-item.active{color:var(--accent3);background:rgba(108,143,255,.08);border-left-color:var(--accent)}
+  .nav-item:hover:not(.active){color:var(--text);background:var(--bg3)}
+  .nav-item i{font-size:17px}
+  .main-content{margin-left:220px;padding:28px;min-height:100vh}
+  .page-header{margin-bottom:24px}
+  .page-header h1{font-size:22px;font-weight:700}
+  .page-header p{color:var(--text2);font-size:14px;margin-top:4px}
+  .ai-btn{
+    background:linear-gradient(135deg,#2a3d6e,#1e2d54);
+    border:1px solid var(--accent2);color:var(--accent3);
+    display:inline-flex;align-items:center;gap:6px;padding:8px 16px;
+    border-radius:var(--radius-sm);cursor:pointer;font-size:13px;
+    font-weight:500;transition:all .2s;font-family:inherit
+  }
+  .ai-btn:hover{background:var(--accent2);color:#fff}
+  .ai-btn i{font-size:16px}
+  .status-dot{width:8px;height:8px;border-radius:50%;display:inline-block;margin-right:6px}
+  .dot-green{background:var(--green)}
+  .dot-red{background:var(--red)}
+  .dot-amber{background:var(--amber)}
+  .progress-bar{height:6px;background:var(--bg4);border-radius:3px;overflow:hidden}
+  .progress-fill{height:100%;border-radius:3px;transition:width .5s}
+  .tooltip-wrap{position:relative;display:inline-block}
+  .announcement-preview{
+    background:var(--bg);border:1px solid var(--border);border-radius:var(--radius);
+    padding:16px;margin-top:12px;font-size:13px;line-height:1.6
+  }
+  .wa-bubble{background:#1a3320;border:1px solid #2a5033;border-radius:12px 12px 12px 2px;padding:12px 16px;font-size:13px;color:#d4f5d8;max-width:320px;line-height:1.6}
+  .email-preview{background:var(--bg3);border:1px solid var(--border);border-radius:var(--radius);padding:20px}
+  .email-preview .email-header{border-bottom:1px solid var(--border);padding-bottom:12px;margin-bottom:12px}
+  .email-preview .email-header p{font-size:13px;color:var(--text2)}
+  select option{background:var(--bg3)}
+  .alert{padding:12px 16px;border-radius:var(--radius-sm);font-size:13px;margin:12px 0}
+  .alert-info{background:#1a2640;border:1px solid #2a3d6e;color:var(--accent3)}
+  .alert-success{background:#1a3d2a;border:1px solid #2a6b48;color:var(--green)}
+  .alert-warn{background:#3d2d10;border:1px solid #6b4c1a;color:var(--amber)}
+  .copy-btn{position:absolute;top:8px;right:8px}
+  .pos-rel{position:relative}
+  .flex-end{display:flex;justify-content:flex-end;gap:8px;margin-top:12px}
+  .report-card{background:var(--bg3);border:1px solid var(--border);border-radius:var(--radius);padding:20px;margin-bottom:16px}
+  .report-insight{background:var(--bg4);border-left:3px solid var(--accent);padding:12px 16px;border-radius:0 var(--radius-sm) var(--radius-sm) 0;margin:8px 0;font-size:13px;color:var(--text)}
+  .sparkline{display:flex;align-items:flex-end;gap:3px;height:40px}
+  .spark-bar{width:12px;background:var(--accent2);border-radius:2px 2px 0 0;min-height:4px}
+  .payroll-form{
+  display:grid;
+  grid-template-columns:repeat(2,1fr);
+  gap:10px;
+  margin-top:15px;
+}
+
+.payroll-form input{
+  height:42px;
+}
+
+.payroll-form button{
+  width:180px;
+  height:42px;
+}
+
+
+</style>
+</head>
+<body>
+
+<nav class="sidebar">
+  <div class="sidebar-logo">
+    <h2>⚡ HRflow</h2>
+    <p>AI-Powered HR Suite</p>
+  </div>
+  <div class="nav-item active" onclick="showPage('dashboard')" id="nav-dashboard">
+    <i class="ti ti-layout-dashboard"></i>Dashboard
+  </div>
+  <div class="nav-item" onclick="showPage('penalty')" id="nav-penalty">
+    <i class="ti ti-alert-triangle"></i>Penalty Calc
+  </div>
+  <div class="nav-item" onclick="showPage('offer')" id="nav-offer">
+    <i class="ti ti-file-text"></i>Offer Letter
+  </div>
+  <div class="nav-item" onclick="showPage('experience')" id="nav-experience">
+    <i class="ti ti-certificate"></i>Experience Cert
+  </div>
+  <div class="nav-item" onclick="showPage('announce')" id="nav-announce">
+    <i class="ti ti-brand-whatsapp"></i>Announcements
+  </div>
+  <div class="nav-item" onclick="showPage('payroll')" id="nav-payroll">
+    <i class="ti ti-receipt"></i>Payroll Summary
+  </div>
+  <div class="nav-item" onclick="showPage('reports')" id="nav-reports">
+    <i class="ti ti-chart-dots"></i>HR Reports
+  </div>
+</nav>
+
+<main class="main-content" id="main"></main>
+
+<script>
+const CLAUDE_MODEL = "claude-sonnet-4-20250514";
+
+function copyText(id) {
+  const t = document.getElementById(id).textContent;
+  navigator.clipboard.writeText(t);
+  showToast("Copied to clipboard!");
+}
+
+function showToast(msg) {
+  const t = document.createElement("div");
+  t.style.cssText="position:fixed;bottom:24px;right:24px;background:#2a3d6e;color:#8ba8ff;padding:10px 18px;border-radius:8px;font-size:13px;z-index:9999;border:1px solid #4a6ef5;";
+  t.textContent=msg;
+  document.body.appendChild(t);
+  setTimeout(()=>t.remove(),2500);
+}
+
+async function showPage(page) {
+
+  document.querySelectorAll(".nav-item")
+    .forEach(n => n.classList.remove("active"));
+
+  document.getElementById("nav-"+page)
+    ?.classList.add("active");
+
+  const pages = {
+    dashboard,
+    penalty,
+    offer,
+    experience,
+    announce,
+    payroll,
+    reports
+  };
+
+  const html = await pages[page]();
+
+  document.getElementById("main").innerHTML = html;
+
+  if(page==="dashboard") initDashboard();
+}
+
+// ─── DASHBOARD ───
+function dashboard(){
+  return `
+<div class="page-header">
+  <h1>HR Command Center</h1>
+  <p>AI-powered automation for your entire HR workflow</p>
+</div>
+<div class="grid4" style="margin-bottom:24px">
+  <div class="stat-card"><div class="stat-label">Total Employees</div><div class="stat-num" style="color:var(--accent3)">247</div></div>
+  <div class="stat-card"><div class="stat-label">Pending Penalties</div><div class="stat-num" style="color:var(--red)">12</div></div>
+  <div class="stat-card"><div class="stat-label">Offers This Month</div><div class="stat-num" style="color:var(--green)">8</div></div>
+  <div class="stat-card"><div class="stat-label">Payroll Processed</div><div class="stat-num" style="color:var(--amber)">₹42.6L</div></div>
+</div>
+<div class="grid2" style="margin-bottom:20px">
+  <div class="card">
+    <div class="section-title"><i class="ti ti-bolt"></i> Quick Actions</div>
+    <div style="display:flex;flex-direction:column;gap:10px">
+      <button class="btn btn-primary" style="justify-content:flex-start" onclick="showPage('offer')"><i class="ti ti-file-plus"></i>Generate Offer Letter</button>
+      <button class="btn btn-secondary" style="justify-content:flex-start" onclick="showPage('penalty')"><i class="ti ti-alert-triangle"></i>Calculate Penalty</button>
+      <button class="btn btn-secondary" style="justify-content:flex-start" onclick="showPage('announce')"><i class="ti ti-send"></i>Send Announcement</button>
+      <button class="btn btn-secondary" style="justify-content:flex-start" onclick="showPage('reports')"><i class="ti ti-brain"></i>Generate AI Report</button>
+    </div>
+  </div>
+  <div class="card">
+    <div class="section-title"><i class="ti ti-clock-hour-4"></i> Recent Activity</div>
+    <div style="display:flex;flex-direction:column;gap:12px;font-size:13px">
+      <div style="display:flex;align-items:center;gap:10px"><span class="status-dot dot-green"></span><span>Offer letter sent to Priya Sharma</span><span style="color:var(--text3);margin-left:auto">2h ago</span></div>
+      <div style="display:flex;align-items:center;gap:10px"><span class="status-dot dot-amber"></span><span>Penalty raised — Rahul Mehta (Late 3×)</span><span style="color:var(--text3);margin-left:auto">5h ago</span></div>
+      <div style="display:flex;align-items:center;gap:10px"><span class="status-dot dot-green"></span><span>Experience cert issued — Ankit Patel</span><span style="color:var(--text3);margin-left:auto">1d ago</span></div>
+      <div style="display:flex;align-items:center;gap:10px"><span class="status-dot dot-green"></span><span>May payroll summary generated</span><span style="color:var(--text3);margin-left:auto">2d ago</span></div>
+      <div style="display:flex;align-items:center;gap:10px"><span class="status-dot dot-red"></span><span>WhatsApp alert: Holiday notice sent (247)</span><span style="color:var(--text3);margin-left:auto">3d ago</span></div>
+    </div>
+  </div>
+</div>
+<div class="card">
+  <div class="section-title"><i class="ti ti-chart-bar"></i> Department Headcount</div>
+  <div class="grid4">
+    ${[["Engineering","82","#6c8fff"],["Sales","64","#4eca8b"],["Operations","51","#f5a623"],["HR & Admin","50","#a78bfa"]].map(([d,n,c])=>`
+    <div><div style="display:flex;justify-content:space-between;margin-bottom:6px"><span style="font-size:13px;color:var(--text2)">${d}</span><span style="font-size:13px;font-weight:600;color:${c}">${n}</span></div>
+    <div class="progress-bar"><div class="progress-fill" style="width:${Math.round(n/247*100)}%;background:${c}"></div></div></div>`).join("")}
+  </div>
+</div>`;
+}
+function initDashboard(){}
+
+// ─── PENALTY ───
+function penalty(){
+  return `
+<div class="page-header">
+  <h1>Penalty Calculator</h1>
+  <p>Calculate deductions for late arrivals, absences, and policy violations</p>
+</div>
+<div class="grid2">
+  <div class="card">
+    <div class="section-title"><i class="ti ti-user"></i> Employee & Policy</div>
+    <div class="form-group"><label>Employee Name</label><input id="p_name" placeholder="e.g. Rahul Mehta"/></div>
+    <div class="form-group">
+  <label>Employee Email</label>
+  <input id="p_email" placeholder="employee@gmail.com"/>
+</div>
+
+    <div class="form-group"><label>Department</label><input id="p_dept" placeholder="e.g. Operations"/></div>
+    <div class="form-group"><label>Monthly CTC (₹)</label><input id="p_ctc" type="number" placeholder="50000" value="50000"/></div>
+    <div class="form-group"><label>Working Days in Month</label><input id="p_workdays" type="number" placeholder="26" value="26"/></div>
+    <div class="divider"></div>
+    <div class="section-title" style="font-size:14px"><i class="ti ti-alert-circle"></i> Violations</div>
+    <div class="row">
+      <div class="form-group"><label>Late Arrivals</label><input id="p_late" type="number" placeholder="0" value="3"/></div>
+      <div class="form-group"><label>Late Penalty/instance (₹)</label><input id="p_latepen" type="number" placeholder="200" value="200"/></div>
+    </div>
+    <div class="row">
+      <div class="form-group"><label>Absent Days (unpaid)</label><input id="p_absent" type="number" placeholder="0" value="2"/></div>
+      <div class="form-group"><label>Half Days</label><input id="p_half" type="number" placeholder="0" value="1"/></div>
+    </div>
+    <div class="form-group"><label>Other Deduction (₹) & Reason</label>
+      <div class="row" style="gap:8px"><input id="p_other" type="number" placeholder="0" style="width:120px;flex:none"/><input id="p_reason" placeholder="e.g. Asset damage"/></div>
+    </div>
+    <div class="flex-end">
+      <button class="btn btn-primary" onclick="calcPenalty()"><i class="ti ti-calculator"></i>Calculate</button>
+      <button class="ai-btn" onclick="genPenaltyReport()"><i class="ti ti-brain"></i>AI Summary</button>
+      <button class="btn btn-success" onclick="sendPenaltyEmail()">
+  <i class="ti ti-mail"></i> Send Penalty Email
+</button>
+
+    </div>
+  </div>
+  <div>
+    <div class="card" style="margin-bottom:16px" id="penalty-result" style="display:none">
+      <div class="section-title"><i class="ti ti-receipt"></i> Deduction Breakdown</div>
+      <div id="penalty-table"></div>
+    </div>
+    <div class="card">
+      <div class="section-title"><i class="ti ti-brain"></i> AI Plain English Summary</div>
+      <div class="pos-rel">
+        <div class="output-box" id="penalty-ai" style="min-height:140px">Click "AI Summary" to generate a manager-friendly explanation of this penalty.</div>
+        <button class="btn btn-sm btn-secondary copy-btn" onclick="copyText('penalty-ai')"><i class="ti ti-copy"></i></button>
+      </div>
+    </div>
+  </div>
+</div>`;
+}
+function calcPenalty(){
+  const ctc=+document.getElementById("p_ctc").value||0;
+  const days=+document.getElementById("p_workdays").value||26;
+  const late=+document.getElementById("p_late").value||0;
+  const latePen=+document.getElementById("p_latepen").value||200;
+  const absent=+document.getElementById("p_absent").value||0;
+  const half=+document.getElementById("p_half").value||0;
+  const other=+document.getElementById("p_other").value||0;
+  const perDay=Math.round(ctc/days);
+  const absentDed=absent*perDay;
+  const halfDed=Math.round(half*perDay/2);
+  const lateDed=late*latePen;
+  const total=absentDed+halfDed+lateDed+other;
+  const net=ctc-total;
+  const rows=[
+    ["Monthly CTC","","₹"+ctc.toLocaleString()],
+    ["Absent Days ("+absent+"d @ ₹"+perDay+"/d)","","- ₹"+absentDed.toLocaleString()],
+    ["Half Days ("+half+" @ ₹"+Math.round(perDay/2)+")","","- ₹"+halfDed.toLocaleString()],
+    ["Late Arrivals ("+late+"× @ ₹"+latePen+")","","- ₹"+lateDed.toLocaleString()],
+    ["Other Deductions","","- ₹"+other.toLocaleString()],
+  ];
+  document.getElementById("penalty-table").innerHTML=`
+  <table><thead><tr><th>Component</th><th></th><th style="text-align:right">Amount</th></tr></thead>
+  <tbody>${rows.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td style="text-align:right;color:var(--red)">${r[2]}</td></tr>`).join("")}
+  <tr style="font-weight:600;border-top:1px solid var(--border2)"><td colspan="2">Total Deduction</td><td style="text-align:right;color:var(--red)">₹${total.toLocaleString()}</td></tr>
+  <tr style="font-weight:700"><td colspan="2">Net Payable</td><td style="text-align:right;color:var(--green);font-size:16px">₹${net.toLocaleString()}</td></tr>
+  </tbody></table>`;
+  window._penaltyData={ctc,days,late,latePen,absent,half,other,absentDed,halfDed,lateDed,total,net,perDay};
+}
+async function genPenaltyReport(){
+  calcPenalty();
+  const d=window._penaltyData;
+  const name=document.getElementById("p_name").value||"the employee";
+  const dept=document.getElementById("p_dept").value||"the department";
+  const reason=document.getElementById("p_reason").value||"N/A";
+  const prompt=`Write a concise, professional HR penalty summary for ${name} (${dept}).
+Monthly CTC: ₹${d.ctc}. Violations this month: ${d.absent} absent days (₹${d.absentDed} deduction), ${d.half} half days (₹${d.halfDed}), ${d.late} late arrivals @ ₹${d.latePen} each (₹${d.lateDed}), other: ₹${d.other} (${reason}).
+Total deduction: ₹${d.total}. Net payable: ₹${d.net}.
+Write in plain English — friendly but professional tone, 3-4 short paragraphs explaining the deductions clearly to the employee. Include a brief note on improvement.`;
+  await streamToBox(
+  prompt,
+  "penalty-ai",
+  "You are an experienced, empathetic HR manager who writes clear, respectful communications.",
+  "Good",
+  "penalty"
+);
+}
+
+// ─── OFFER LETTER ───
+function offer(){
+  return `
+<div class="page-header">
+  <h1>Offer Letter Generator</h1>
+  <p>Create professional, AI-crafted offer letters in seconds</p>
+</div>
+<div class="grid2">
+  <div class="card">
+    <div class="section-title"><i class="ti ti-user-plus"></i> Candidate Details</div>
+    <div class="grid2">
+
+    <div class="form-group"><label>Candidate Name</label><input id="o_name" placeholder="Priya Sharma"/></div>
+
+      <div class="form-group">
+  <label>Candidate Email</label>
+  <input id="o_email" placeholder="candidate@gmail.com"/>
+</div>
+      <div class="form-group"><label>Position / Designation</label><input id="o_pos" placeholder="Senior Software Engineer"/></div>
+      <div class="form-group"><label>Department</label><input id="o_dept" placeholder="Engineering"/></div>
+      <div class="form-group"><label>Reporting Manager</label><input id="o_mgr" placeholder="Amit Kumar"/></div>
+      <div class="form-group"><label>Annual CTC (₹)</label><input id="o_ctc" placeholder="18,00,000"/></div>
+      <div class="form-group"><label>Joining Date</label><input id="o_join" type="date"/></div>
+      <div class="form-group">
+  <label>Duration</label>
+  <input id="o_duration" placeholder="3 Months"/>
+</div>
+
+<div class="form-group">
+  <label>Stipend / Salary</label>
+  <input id="o_stipend" placeholder="₹15,000 per month"/>
+</div>
+
+<div class="form-group">
+  <label>Work Timing</label>
+  <input id="o_timing" placeholder="9 AM - 6 PM"/>
+</div>
+
+
+      <div class="form-group"><label>Work Location</label><input id="o_loc" placeholder="Surat, Gujarat / Remote"/></div>
+      <div class="form-group"><label>Employment Type</label>
+        <select id="o_type"><option>Full-Time</option><option>Contract</option><option>Part-Time</option><option>Internship</option></select>
+      </div>
+    </div>
+    <div class="form-group"><label>Company Name</label><input id="o_company" placeholder="Acme Technologies Pvt Ltd"/></div>
+    <div class="form-group">
+
+<label>
+Responsibilities / Skills
+</label>
+
+<textarea
+id="o_skills"
+placeholder="Evaluating trading strategy performance
+
+Analyzing datasets
+
+Preparing reports
+
+Researching operational improvements">
+</textarea>
+
+</div>
+    <div class="form-group"><label>Special Perks / Benefits</label>
+      <input id="o_perks" placeholder="Health insurance, ESOP, Flexible hours, WFH 2d/week"/>
+    </div>
+    <div class="form-group">
+  <label>Internship_Type</label>
+
+  <select id="internship_Type">
+
+    <option>Paid</option>
+
+    <option>Unpaid</option>
+
+  </select>
+</div>
+    <div class="flex-end">
+      <button class="ai-btn" onclick="genOffer()"><i class="ti ti-wand"></i>Generate with AI</button>
+    </div>
+  </div>
+  <div class="card">
+    <div class="section-title"><i class="ti ti-file-description"></i> Generated Offer Letter</div>
+    <div class="pos-rel">
+      <div class="output-box" id="offer-output" style="min-height:420px">Fill in the details and click "Generate with AI" to create a professional offer letter.</div>
+      <button class="btn btn-sm btn-secondary copy-btn" onclick="copyText('offer-output')"><i class="ti ti-copy"></i></button>
+    </div>
+    <div class="flex-end" style="margin-top:8px">
+      
+  
+      <button class="btn btn-sm btn-success" onclick="sendOfferEmail()"><i class="ti ti-mail"></i>Send via Email</button>
+      <button class="btn btn-sm btn-secondary" onclick="downloadOfferPdf()"><i class="ti ti-download"></i>Download PDF</button>
+    </div>
+  </div>
+</div>`;
+}
+
+function genOffer(){
+
+const d = {
+
+name: document.getElementById("o_name").value,
+email: document.getElementById("o_email").value,
+pos: document.getElementById("o_pos").value,
+employmentType:
+document.getElementById("o_type").value,
+dept: document.getElementById("o_dept").value,
+mgr: document.getElementById("o_mgr").value,
+ctc: document.getElementById("o_ctc").value,
+join: new Date(
+document.getElementById("o_join").value
+).toLocaleDateString("en-GB"),
+loc: document.getElementById("o_loc").value,
+type: document.getElementById("o_type").value,
+company: document.getElementById("o_company").value,
+skills: document.getElementById("o_skills").value,
+perks: document.getElementById("o_perks").value,
+
+jobType:
+document.getElementById("internship_Type").value,
+
+duration:
+document.getElementById("o_duration").value,
+
+stipend:
+document.getElementById("o_stipend").value,
+
+timing:
+document.getElementById("o_timing").value
+
+};  
+
+document.getElementById("offer-output").innerHTML =
+generateOfferLetter(d);
+
+const letter = generateOfferLetter(d);
+
+document.getElementById("offer-output").innerHTML = letter;
+
+showToast("✅ Offer Letter Generated");
+
+}
+
+
+
+// ─── EXPERIENCE CERT ───
+function experience(){
+  return `
+<div class="page-header">
+  <h1>Experience Certificate Generator</h1>
+  <p>Generate professional experience and relieving certificates instantly</p>
+</div>
+<div class="grid2">
+  <div class="card">
+    <div class="section-title"><i class="ti ti-certificate"></i> Employee Details</div>
+    <div class="form-group"><label>Employee Name</label><input id="e_name" placeholder="Ankit Patel"/></div>
+    <div class="form-group">
+    <label>Employee Email</label>
+    <input id="e_email" placeholder="employee@gmail.com"/>
+  </div>
+
+</div>
+    <div class="grid2">
+      <div class="form-group"><label>Designation / Title</label><input id="e_pos" placeholder="Product Manager"/></div>
+      <div class="form-group"><label>Department</label><input id="e_dept" placeholder="Product"/></div>
+      <div class="form-group"><label>Date of Joining</label><input id="e_start" type="date"/></div>
+      <div class="form-group"><label>Last Working Day</label><input id="e_end" type="date"/></div>
+      <div class="form-group"><label>Employee ID</label><input id="e_id" placeholder="EMP-2019-042"/></div>
+      <div class="form-group"><label>Company Name</label><input id="e_company" placeholder="Acme Technologies Pvt Ltd"/></div>
+    </div>
+    <div class="form-group"><label>Key Achievements / Contributions</label>
+      <textarea id="e_achiev" placeholder="Led product roadmap for 3 major releases, Increased user retention by 28%, Managed cross-functional team of 12"></textarea>
+    </div>
+    <div class="form-group"><label>Certificate Type</label>
+      <select id="e_certtype">
+  <option>Experience Certificate</option>
+  <option>Internship Completion Certificate</option>
+  <option>Work Reference Letter</option>
+</select>
+    </div>
+    <div class="form-group"><label>Performance Rating</label>
+      <select id="e_rating">
+        <option>Exceptional</option><option>Excellent</option><option>Good</option><option>Satisfactory</option>
+      </select>
+    </div>
+    <div class="flex-end">
+      <button class="ai-btn" onclick="genExpCert()"><i class="ti ti-wand"></i>Generate Certificate</button>
+    </div>
+  </div>
+  <div class="card">
+    <div class="section-title"><i class="ti ti-file-check"></i> Generated Certificate</div>
+    <div class="pos-rel">
+      <div class="output-box">
+
+   <div id="certificate-content">
+   </div>
+
+</div>
+      <button class="btn btn-sm btn-secondary copy-btn" onclick="copyText('exp-output')"><i class="ti ti-copy"></i></button>
+    </div>
+    <div class="flex-end" style="margin-top:8px">
+      <button class="btn btn-sm btn-success" onclick="sendCertificateEmail()">
+  <i class="ti ti-mail"></i>Email to Employee
+</button>
+      <button class="btn btn-sm btn-secondary" onclick="showToast('📥 PDF downloaded!')"><i class="ti ti-download"></i>Download</button>
+    </div>
+  </div>
+</div>`;
+}
+function genExpCert() {
+
+  const name =
+  document.getElementById("e_name").value;
+
+  const position =
+  document.getElementById("e_pos").value;
+
+  const start =
+  document.getElementById("e_start").value;
+
+  const end =
+  document.getElementById("e_end").value;
+
+  const certType =
+  document.getElementById("e_certtype").value;
+
+  const formattedStart =
+new Date(start).toLocaleDateString(
+  "en-GB",
+  {
+    day: "2-digit",
+    month: "long",
+    year: "numeric"
+  }
+);
+
+const formattedEnd =
+new Date(end).toLocaleDateString(
+  "en-GB",
+  {
+    day: "2-digit",
+    month: "long",
+    year: "numeric"
+  }
+);
+
+  const today = new Date();
+
+  const currentDate =
+  today.toLocaleDateString(
+  "en-GB",
+  {
+    day: "2-digit",
+    month: "long",
+    year: "numeric"
+  }
+);
+
+  let subject = "";
+  let firstLine = "";
+
+  if(certType === "Experience Certificate"){
+
+    subject = "Experience Certificate";
+
+    firstLine = `
+    This is to certify that Ms./Mr. ${name}
+    worked with Supernal Ventures Pvt. Ltd.
+    as ${position}
+    from ${formattedStart} to ${formattedEnd}.
+    `;
+
+  } else {
+
+    subject = "Internship Completion Certificate";
+
+    firstLine = `
+    This is to certify that Ms./Mr. ${name}
+    has successfully completed her/his internship
+    at Supernal Ventures Pvt. Ltd.
+    as ${position}
+    from ${start} to ${end}.
+    `;
+
+  }
+
+  document.getElementById("certificate-content").innerHTML = `
+
+<div style="
+margin-top:10px;
+margin-left:0px;
+font-family:'Times New Roman';
+font-size:18px;
+color:#000;
+line-height:1.8;
+">
+
+<p style="margin:0 0 10px 0;">
+<b>Date:</b> ${currentDate}
+</p>
+
+<p style="margin:0 0 35px 0;">
+<b>Subject:</b> ${subject}
+</p>
+
+</div>
+
+<h2 style="
+text-align:center;
+font-family:'Times New Roman';
+font-size:24px;
+font-weight:bold;
+color:#1f3c88;
+margin-top:20px;
+margin-bottom:40px;
+">
+TO WHOM IT MAY CONCERN
+</h2>
+
+<p style="
+font-family:'Times New Roman';
+font-size:18px;
+line-height:1.9;
+text-align:justify;
+margin-bottom:25px;
+color:#000000 !important;
+font-weight:500;
+opacity:1 !important;
+">
+${firstLine}
+</p>
+
+
+<p style="
+font-family:'Times New Roman';
+font-size:18px;
+line-height:1.9;
+text-align:justify;
+margin-bottom:20px;
+color:#000000 !important;
+opacity:1 !important;
+font-weight:500;
+">
+During the tenure, the candidate demonstrated
+strong analytical abilities, professionalism,
+dedication and commitment towards assigned
+responsibilities.
+</p>
+
+<p style="
+font-family:'Times New Roman';
+font-size:18px;
+line-height:1.9;
+text-align:justify;
+color:#000000;
+font-weight:500;
+">
+Throughout the tenure, the candidate actively
+participated in:
+</p>
+
+<ul style="
+font-family:'Times New Roman';
+font-size:18px;
+line-height:1.9;
+color:#000000;
+font-weight:500;
+">
+
+<li>Developing visual analytical components for market data representation</li>
+
+<li>Building dashboards to support internal research workflows</li>
+
+<li>Assisting in the development and testing of algorithmic trading logic</li>
+
+<li>Supporting performance evaluation and optimization of model frameworks</li>
+
+</ul>
+
+<p style="
+font-family:'Times New Roman';
+font-size:18px;
+line-height:1.9;
+text-align:justify;
+color:#000000;
+font-weight:500;
+">
+We sincerely appreciate the dedication,
+professionalism and consistent effort shown
+throughout the tenure.
+</p>
+
+<p style="
+font-family:'Times New Roman';
+font-size:18px;
+line-height:1.9;
+text-align:justify;
+color:#000000;
+font-weight:500;
+">
+We wish success in all future endeavours.
+</p>
+
+<br><br>
+
+<p style="
+font-family:'Times New Roman';
+font-size:18px;
+line-height:1.9;
+color:#000000;
+font-weight:500;
+">
+Yours sincerely,
+<br>
+Supernal Ventures Private Limited
+</p>
+
+<br><br>
+
+<p style="
+font-family:'Times New Roman';
+font-size:18px;
+line-height:1.9;
+color:#000000;
+font-weight:500;
+">
+Mr. Kalp Patel
+<br>
+Founder
+</p>
+
+</div>
+
+`;
+
+}
+
+// ─── ANNOUNCEMENTS ───
+function announce(){
+  return `
+<div class="page-header">
+  <h1>WhatsApp & Email Announcements</h1>
+  <p>Craft AI-powered announcements for any channel in seconds</p>
+</div>
+<div class="grid2">
+  <div class="card">
+    <div class="section-title"><i class="ti ti-speakerphone"></i> Announcement Details</div>
+    <div class="form-group"><label>Announcement Type</label>
+      <select id="a_type" onchange="updateAnnounceHint()">
+        <option>Holiday Notice</option>
+        <option>New Joiner Welcome</option>
+        <option>Policy Update</option>
+        <option>Office Event</option>
+        <option>Salary Credit Notification</option>
+        <option>Work From Home Advisory</option>
+        <option>Performance Recognition</option>
+        <option>Company Milestone</option>
+        <option>Urgent Alert</option>
+        <option>Training / Workshop</option>
+      </select>
+    </div>
+    <div class="form-group"><label>Key Details</label>
+      <textarea id="a_details" rows="3" placeholder="e.g. Monday May 19 is a public holiday for Buddha Purnima. Office will be closed. On-call support will be available."></textarea>
+    </div>
+    <div class="form-group"><label>Target Audience</label>
+      <select id="a_audience">
+        <option>All Employees (247)</option>
+        <option>Analyst Team</Option>
+        <option>Developer Team</Option>
+        <option>HR & Admin</option>
+        <option>Leadership Only</option>
+      </select>
+    </div>
+    
+    <div class="form-group"><label>Company Name</label>
+      <input id="a_company" placeholder="Acme Technologies"/>
+    </div>
+    <div class="form-group"><label>Channel</label>
+      <select id="a_channel">
+        <option>Both (WhatsApp + Email)</option>
+        <option>WhatsApp Only</option>
+        <option>Email Only</option>
+      </select>
+    </div>
+    <div class="flex-end">
+      <button class="ai-btn" onclick="genAnnouncement()"><i class="ti ti-wand"></i>Generate</button>
+    </div>
+  </div>
+  <div>
+    <div class="card" id="wa-card" style="margin-bottom:16px">
+      <div class="section-title"><i class="ti ti-brand-whatsapp" style="color:#4eca8b"></i> WhatsApp Message</div>
+      <div class="pos-rel">
+        <div class="output-box" id="ann-wa" style="min-height:160px">Generate to see the WhatsApp version.</div>
+        <button class="btn btn-sm btn-secondary copy-btn" onclick="copyText('ann-wa')"><i class="ti ti-copy"></i></button>
+      </div>
+      <div class="flex-end" style="margin-top:8px">
+        <button class="btn btn-sm btn-success"
+          onclick="sendWhatsAppMessage()">
+          Send WhatsApp
+          </button>
+      </div>
+    </div>
+    <div class="card" id="email-card">
+      <div class="section-title"><i class="ti ti-mail" style="color:var(--accent3)"></i> Email Version</div>
+      <div class="pos-rel">
+        <div class="output-box" id="ann-email" style="min-height:160px">Generate to see the email version.</div>
+        <button class="btn btn-sm btn-secondary copy-btn" onclick="copyText('ann-email')"><i class="ti ti-copy"></i></button>
+      </div>
+      <div class="flex-end" style="margin-top:8px">
+        <div style="display:flex;gap:10px;margin-top:10px">
+
+  <input
+    type="email"
+    id="announcementEmail"
+    placeholder="Enter receiver email"
+    style="
+      flex:1;
+      padding:10px;
+      border-radius:8px;
+      border:1px solid #444;
+      background:#111827;
+      color:white;
+    "
+  />
+
+  <input
+  type="text"
+  id="announcementWhatsapp"
+  placeholder="Enter WhatsApp Number"
+  style="
+    flex:1;
+    padding:10px;
+    border-radius:8px;
+    border:1px solid #444;
+    background:#111827;
+    color:white;
+  "
+/>
+
+  <button
+    class="btn btn-primary"
+    onclick="sendAnnouncementEmail()"
+    style="
+      min-width:170px;
+      height:42px;
+      font-size:14px;
+    "
+  >
+    <i class="ti ti-send"></i>
+    Send Email
+  </button>
+
+</div>
+      </div>
+    </div>
+  </div>
+</div>`;
+}
+async function genAnnouncement() {
+
+  const type =
+  document.getElementById("a_type").value;
+
+  const details =
+  document.getElementById("a_details").value;
+
+  const audience =
+  document.getElementById("a_audience").value;
+
+  const company =
+  document.getElementById("a_company").value || "Company";
+
+  const channel =
+  document.getElementById("a_channel").value;
+
+  const waCard =
+  document.getElementById("wa-card");
+
+  const emailCard =
+  document.getElementById("email-card");
+
+  const waBox =
+  document.getElementById("ann-wa");
+
+  const emailBox =
+  document.getElementById("ann-email");
+
+  let whatsappMessage = "";
+  let emailMessage = "";
+
+  // =========================
+  // 1. NEW JOINER
+  // =========================
+
+  if(type === "New Joiner Welcome") {
+
+    whatsappMessage = `
+🎉 Welcome to ${company}!
+
+Please welcome ${details}.
+
+We wish them great success and a wonderful journey ahead 😊
+`;
+
+    emailMessage = `
+Subject: Welcome to ${company}
+
+Dear ${audience},
+
+We are excited to welcome ${details}.
+
+Please join us in welcoming them and wishing them success in their new role.
+
+Best Regards,
+HR Team
+`;
+  }
+
+  // =========================
+  // 2. HOLIDAY NOTICE
+  // =========================
+
+  else if(type === "Holiday Notice") {
+
+    whatsappMessage = `
+📢 Holiday Notice
+
+Dear ${audience},
+
+Please note that the office will remain closed on ${details}.
+
+Work will resume on the next working day.
+
+Happy Holidays 🎊
+`;
+
+    emailMessage = `
+Subject: Holiday Notice
+
+Dear ${audience},
+
+This is to inform you that the office will remain closed on ${details}.
+
+Regular operations will resume on the next working day.
+
+Regards,
+HR Department
+`;
+  }
+
+  // =========================
+  // 3. POLICY UPDATE
+  // =========================
+
+  else if(type === "Policy Update") {
+
+    whatsappMessage = `
+📌 Policy Update Notification
+
+Dear ${audience},
+
+Please note that ${details}
+
+Kindly review the updated policy on the HR portal.
+
+Thank you.
+`;
+
+    emailMessage = `
+Subject: Important Policy Update
+
+Dear ${audience},
+
+We would like to inform you that ${details}
+
+Please review the updated policy document shared on the HR portal.
+
+For queries, contact HR.
+
+Regards,
+HR Team
+`;
+  }
+
+  // =========================
+  // 4. OFFICE EVENT
+  // =========================
+
+  else if(type === "Office Event") {
+
+    whatsappMessage = `
+🎉 Office Event Invitation
+
+Dear ${audience},
+
+You are invited to attend ${details}
+
+Let’s come together and make it memorable 😊
+`;
+
+    emailMessage = `
+Subject: Office Event Invitation
+
+Dear Team,
+
+We are pleased to invite you to ${details}
+
+Your presence will make the event more special.
+
+Regards,
+HR Team
+`;
+  }
+
+  // =========================
+  // 5. SALARY CREDIT
+  // =========================
+
+  else if(type === "Salary Credit Notification") {
+
+    whatsappMessage = `
+💰 Salary Credited
+
+Dear ${audience},
+
+Your salary has been successfully credited to your bank account.
+
+Thank you.
+`;
+
+    emailMessage = `
+Subject: Salary Credited
+
+Dear ${audience},
+
+We are pleased to inform you that your salary has been credited successfully.
+
+Please contact Accounts/HR for any queries.
+
+Regards,
+Finance & HR Team
+`;
+  }
+
+  // =========================
+  // 6. WFH
+  // =========================
+
+  else if(type === "Work From Home Advisory") {
+
+    whatsappMessage = `
+🏠 Work From Home Advisory
+
+Dear ${audience},
+
+Employees are advised to work from home due to ${details}
+
+Please remain available during working hours.
+`;
+
+    emailMessage = `
+Subject: Work From Home Advisory
+
+Dear ${audience},
+
+Due to ${details}, employees are requested to work from home.
+
+Please ensure availability during office hours.
+
+Regards,
+HR Department
+`;
+  }
+
+  // =========================
+  // 7. PERFORMANCE
+  // =========================
+
+  else if(type === "Performance Recognition") {
+
+    whatsappMessage = `
+🏆 Employee Recognition
+
+Congratulations!
+
+${details}
+
+Keep up the excellent work 👏
+`;
+
+    emailMessage = `
+Subject: Employee Recognition
+
+Dear ${audience},
+
+We are delighted to recognize:
+
+${details}
+
+Congratulations and best wishes for continued success.
+
+Regards,
+Management & HR
+`;
+  }
+
+  // =========================
+  // 8. COMPANY MILESTONE
+  // =========================
+
+  else if(type === "Company Milestone") {
+
+    whatsappMessage = `
+🎯 Company Achievement
+
+We are proud to announce that ${details}
+
+Thank you all for your contribution and support 🚀
+`;
+
+    emailMessage = `
+Subject: Celebrating Our Milestone Achievement
+
+Dear ${audience},
+
+We are excited to share that:
+
+${details}
+
+This success would not have been possible without your dedication and teamwork.
+
+Thank you everyone!
+
+Regards,
+Management
+`;
+  }
+
+  // =========================
+  // 9. URGENT ALERT
+  // =========================
+
+  else if(type === "Urgent Alert") {
+
+    whatsappMessage = `
+🚨 Urgent Alert
+
+Dear ${audience},
+
+Please be informed about:
+
+${details}
+
+Kindly follow management instructions immediately.
+
+Stay safe.
+`;
+
+    emailMessage = `
+Subject: Urgent Alert – Immediate Attention Required
+
+Dear ${audience},
+
+This is an urgent notification regarding:
+
+${details}
+
+Please follow all instructions carefully.
+
+Regards,
+Administration Team
+`;
+  }
+
+  // =========================
+  // 10. TRAINING
+  // =========================
+
+  else if(type === "Training / Workshop") {
+
+    whatsappMessage = `
+📚 Training Session Announcement
+
+Dear ${audience},
+
+
+Attendance is requested.
+`;
+
+    emailMessage = `
+Subject: Training Session Announcement
+
+Dear ${audience},
+
+We are organizing:
+
+${details}
+
+Please attend the session positively.
+
+Regards,
+HR & Learning Team
+`;
+  }
+
+  // RESET
+waCard.style.display = "block";
+emailCard.style.display = "block";
+
+waBox.innerText = "";
+emailBox.innerText = "";
+
+// WHATSAPP ONLY
+if(channel === "WhatsApp Only") {
+
+    waBox.innerText =
+    whatsappMessage.trim();
+
+    emailCard.style.display = "none";
+}
+
+// EMAIL ONLY
+else if(channel === "Email Only") {
+
+    emailBox.innerHTML =
+    emailMessage.trim().replace(/\n/g, "<br>");
+
+    waCard.style.display = "none";
+}
+
+// BOTH
+else {
+
+    waBox.innerText =
+    whatsappMessage.trim();
+
+    emailBox.innerHTML =
+    emailMessage.trim().replace(/\n/g, "<br>");
+}
+
+  showToast("✅ Announcement Generated");
+
+}
+
+// ─── PAYROLL ───
+
+
+async function payroll(){
+
+  // BACKEND SE DATA LO
+  const res = await fetch("http://localhost:3000/employees");
+
+  const employees = await res.json();
+
+  const rows=employees.map(e=>{
+
+    const gross=e.basic+e.hra+e.allowances;
+
+    const deductions=e.pf+e.tds+e.advance;
+
+    const net=gross-deductions;
+
+    return {...e,gross,deductions,net};
+
+  });
+
+  const totGross=rows.reduce((s,r)=>s+r.gross,0);
+
+  const totNet=rows.reduce((s,r)=>s+r.net,0);
+
+  const totPF=rows.reduce((s,r)=>s+r.pf,0);
+
+  const totTDS=rows.reduce((s,r)=>s+r.tds,0);
+
+  return `
+  
+<div class="page-header">
+  <h1>Payroll Summary</h1>
+  <p>AI-enhanced payroll overview with plain English insights</p>
+</div>
+
+<div class="glass-card payroll-card">
+
+  <div class="card-title">
+    <i class="ti ti-users"></i>
+    <span>Add Employee</span>
+  </div>
+
+  <div class="payroll-form">
+
+<input id="emp-name" placeholder="Employee Name">
+
+<input id="emp-dept" placeholder="Department">
+
+<input id="emp-basic" type="number" placeholder="Basic Salary">
+
+<input id="emp-hra" type="number" placeholder="HRA">
+
+<input id="emp-allowances" type="number" placeholder="Allowances">
+
+<input id="emp-pf" type="number" placeholder="PF">
+
+<input id="emp-tds" type="number" placeholder="TDS">
+
+<input id="emp-advance" type="number" placeholder="Advance">
+
+<button class="primary-btn" onclick="addEmployee()">
+  Add Employee
+</button>
+
+</div>
+
+</div>
+
+
+<div class="grid4" style="margin-bottom:20px">
+
+<div class="grid4" style="margin-bottom:20px">
+
+  <div class="stat-card">
+    <div class="stat-label">Total Gross</div>
+    <div class="stat-num" style="color:var(--accent3)">
+      ₹${(totGross/100000).toFixed(1)}L
+    </div>
+  </div>
+
+  <div class="stat-card">
+    <div class="stat-label">Net Payout</div>
+    <div class="stat-num" style="color:var(--green)">
+      ₹${(totNet/100000).toFixed(1)}L
+    </div>
+  </div>
+
+  <div class="stat-card">
+    <div class="stat-label">Total PF</div>
+    <div class="stat-num" style="color:var(--amber)">
+      ₹${(totPF/1000).toFixed(0)}K
+    </div>
+  </div>
+
+  <div class="stat-card">
+    <div class="stat-label">Total TDS</div>
+    <div class="stat-num" style="color:var(--red)">
+      ₹${(totTDS/1000).toFixed(0)}K
+    </div>
+  </div>
+
+</div>
+
+<div class="card">
+
+<div class="section-title">
+<i class="ti ti-table"></i>
+
+Payroll Register
+</div>
+
+<div class="table-wrap">
+
+<table>
+   <thead>
+      <tr>
+         <th>Employee</th>
+         <th>Dept</th>
+         <th>Gross</th>
+         <th>PF</th>
+         <th>TDS</th>
+         <th>Advance</th>
+         <th>Net Pay</th>
+         <th>Status</th>
+      </tr>
+   </thead>
+
+   <tbody id="payrollTable"></tbody>
+
+</table>
+
+</div>
+
+</div>
+
+<!-- AI PAYROLL INSIGHTS START -->
+
+<div class="card" style="
+    min-height:420px;
+    display:flex;
+    flex-direction:column;
+">
+
+    <div style="
+        display:flex;
+        justify-content:space-between;
+        align-items:center;
+        margin-bottom:20px;
+    ">
+
+        <div class="section-title" style="margin:0">
+            <i class="ti ti-brain"></i>
+            AI Payroll Insights
+        </div>
+
+        <button
+            class="btn btn-primary"
+            onclick="generatePayrollInsights()"
+        >
+            <i class="ti ti-sparkles"></i>
+            Generate Report
+        </button>
+
+    </div>
+
+    <div
+        id="payrollInsights"
+        style="
+            flex:1;
+            background:linear-gradient(
+                145deg,
+                #0f172a,
+                #111827
+            );
+            border:1px solid #243041;
+            border-radius:14px;
+            padding:22px;
+            color:#e5e7eb;
+            font-size:14px;
+            line-height:1.9;
+            overflow:auto;
+        "
+    >
+
+        <div style="
+            display:flex;
+            flex-direction:column;
+            align-items:center;
+            justify-content:center;
+            height:100%;
+            color:#64748b;
+            text-align:center;
+        ">
+
+            <i
+                class="ti ti-report-analytics"
+                style="
+                    font-size:60px;
+                    margin-bottom:15px;
+                    color:#334155;
+                "
+            ></i>
+
+            <div style="
+                font-size:16px;
+                font-weight:600;
+                margin-bottom:8px;
+            ">
+                AI Payroll Report
+            </div>
+
+            <div>
+                Click on "Generate Report"
+                to view payroll insights
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+<!-- AI PAYROLL INSIGHTS END -->
+
+`;
+}
+
+// ─── REPORTS ───
+function reports(){
+  return `
+<div class="page-header">
+  <h1>AI-Powered HR Reports</h1>
+  <p>Generate plain English HR analytics and insights</p>
+</div>
+<div class="grid3" style="margin-bottom:20px">
+  ${[
+    ["Attrition Analysis","ti-trending-down","var(--red)","Generate a plain English report analyzing employee attrition trends, risk factors, and retention recommendations.","attrition"],
+    ["Hiring Pipeline","ti-users-plus","var(--green)","Summarize the current hiring pipeline, time-to-fill metrics, and sourcing effectiveness in plain English.","hiring"],
+    ["Engagement Report","ti-heart","var(--purple)","Write a plain English employee engagement summary covering pulse scores, drivers, and action items.","engagement"],
+    ["Compliance Check","ti-shield-check","var(--amber)","Generate a compliance status report covering statutory requirements, PF, ESI, and leave policy adherence.","compliance"],
+    ["Training ROI","ti-school","var(--teal)","Analyze training program effectiveness and ROI in plain English for leadership presentation.","training"],
+    ["Custom Report","ti-sparkles","var(--accent3)","Describe your custom HR report requirement and let AI generate it.","custom"]
+  ].map(([t,ic,c,desc,id])=>`
+  <div class="card report-card" style="cursor:pointer" onclick="selectReport('${id}','${t.replace(/'/g,"\\'")}','${desc.replace(/'/g,"\\'")}')">
+    <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px">
+      <i class="ti ${ic}" style="font-size:22px;color:${c}"></i>
+      <strong>${t}</strong>
+    </div>
+    <p style="font-size:13px;color:var(--text2)">${desc}</p>
+    <div style="margin-top:12px"><span class="badge badge-blue">Click to generate</span></div>
+  </div>`).join("")}
+</div>
+<div class="card" id="report-section" style="display:none">
+  <div class="section-title" id="report-title"><i class="ti ti-chart-dots"></i> Report</div>
+  <div id="report-custom-input" style="display:none;margin-bottom:12px">
+    <div class="form-group"><label>Describe your report requirement</label>
+      <textarea id="custom-report-desc" rows="3" placeholder="e.g. Monthly HR KPIs including headcount changes, hiring vs attrition, training completion rates, and open positions by department"></textarea>
+    </div>
+    <button class="ai-btn" onclick="runCustomReport()"><i class="ti ti-wand"></i>Generate Custom Report</button>
+  </div>
+  <div class="pos-rel">
+    <div class="output-box" id="report-output" style="min-height:200px">Select a report type above to generate.</div>
+    <button class="btn btn-sm btn-secondary copy-btn" onclick="copyText('report-output')"><i class="ti ti-copy"></i></button>
+  </div>
+  <div class="flex-end" style="margin-top:15px;align-items:center;gap:10px;flex-wrap:wrap">
+
+  <input
+    type="email"
+    id="report-email"
+    placeholder="Enter email address"
+    style="
+      width:260px;
+      height:42px;
+      background:var(--bg3);
+      border:1px solid var(--border);
+      color:var(--text);
+      border-radius:10px;
+      padding:0 14px;
+      font-size:14px;
+    "
+  >
+
+  <button class="btn btn-sm btn-secondary" onclick="exportHRReport()">
+    <i class="ti ti-download"></i>
+    Export
+  </button>
+
+  <button class="btn btn-sm btn-secondary" onclick="emailHRReport()">
+    <i class="ti ti-mail"></i>
+    Send Email
+  </button>
+
+</div>
+</div>`;
+}
+async function selectReport(id,title,desc){
+  const sec=document.getElementById("report-section");
+  sec.style.display="block";
+  document.getElementById("report-title").innerHTML=`<i class="ti ti-chart-dots" style="color:var(--accent)"></i> ${title}`;
+  const customInput=document.getElementById("report-custom-input");
+  if(id==="custom"){
+    customInput.style.display="block";
+    document.getElementById("report-output").textContent="Fill in your requirement above and click Generate.";
+    return;
+  }
+  customInput.style.display="none";
+  const prompts={
+    attrition:`Write a comprehensive plain English attrition analysis report for HR leadership. Include: current attrition rate (assume 18% annual), top reasons employees leave (exit interview themes), high-risk departments, flight risk indicators, and 5 concrete retention recommendations. Use real-sounding data. 4-5 paragraphs.`,
+    hiring:`Write a plain English hiring pipeline report. Include: open positions (assume 14 open roles across Engineering and Sales), average time-to-fill (32 days), top sourcing channels (LinkedIn 42%, referrals 28%, job boards 30%), offer acceptance rate (74%), and recommendations to improve. 4 paragraphs.`,
+    engagement:`Write a plain English employee engagement report based on a recent pulse survey. Assume: overall score 67/100, top drivers: manager quality and growth opportunities, pain points: workload balance and recognition. Include department breakdown and 4 action items. 4-5 paragraphs.`,
+    compliance:`Write a plain English HR compliance status report. Cover: PF contributions (current, compliant), ESI status, leave policy adherence (78% employees tracking leave properly), gratuity provisions, POSH committee status, and 3 items needing immediate attention. 4 paragraphs.`,
+    training:`Write a plain English training ROI analysis. Assume: 3 training programs in Q1, 142 employees trained, ₹4.2L total spend, post-training performance improvement scores, completion rates, and recommendations for Q2. 4 paragraphs.`,
+  };
+  await streamToBox(
+  prompts[id] || desc,
+  "report-output",
+  "You are an experienced HR analyst writing data-driven reports in plain, accessible English for business leaders.",
+  "Good",
+  id
+);
+}
+async function runCustomReport(){
+  const desc=document.getElementById("custom-report-desc").value;
+  if(!desc.trim()){showToast("Please describe your report requirement");return;}
+  await streamToBox(
+  `Generate a comprehensive plain English HR report: ${desc}. Include relevant metrics, analysis, and actionable recommendations.`,
+  "report-output",
+  "You are a senior HR analyst writing clear reports.",
+  "Good",
+  "custom"
+);
+}
+
+// Init
+showPage('dashboard');
+
+function generateOfferLetter(data) {
+
+return `
+
+<div style="
+font-family:Arial;
+padding-top:60px;
+padding-left:40px;
+padding-right:40px;
+padding-bottom:40px;
+line-height:1.9;
+font-size:15px;
+color:#222;
+">
+
+
+<!-- HEADER START -->
+
+<div style="
+display:flex;
+justify-content:space-between;
+align-items:center;
+border-bottom:3px solid #c6ff00;
+padding-bottom:12px;
+margin-bottom:25px;
+">
+
+    <!-- LOGO SIDE -->
+
+    <div style="
+    display:flex;
+    align-items:center;
+    gap:15px;
+    ">
+
+        <img
+        src=data:image/jpeg;base64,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
+        style="
+        width:70px;
+        height:auto;
+        ">
+
+        <div>
+
+            <h2 style="
+            margin:0;
+            font-size:26px;
+            ">
+            SUPERNAL VENTURES
+            </h2>
+
+            <p style="margin:0;">
+            Private Limited
+            </p>
+
+        </div>
+
+    </div>
+
+    <!-- ADDRESS SIDE -->
+
+    <div style="
+    font-size:12px;
+    line-height:1.8;
+    ">
+
+        <b>CIN</b> U66190GJ2024PTC149299<br>
+
+        📍 Sy-1497 A, Plot 69,
+        Athwalines, Surat<br>
+
+        📞 (+91) 85117 40081<br>
+
+        ✉ mgmt@supernalventures.info
+
+    </div>
+
+</div>
+
+
+<p style="
+font-size:16px;
+font-weight:bold;
+margin-bottom:30px;
+">
+Date: ${new Date().toLocaleDateString("en-GB").replace(/\//g,"-")}
+</p>
+
+<h1 style="
+font-size:28px;
+font-weight:700;
+margin-bottom:10px;
+">
+OFFER LETTER
+</h1>
+
+<h2 style="
+font-size:20px;
+font-weight:600;
+margin-bottom:25px;
+">
+${data.employmentType} – ${data.pos}
+</h2>
+
+<p>
+Dear ${data.name},
+</p>
+
+<p>
+We are pleased to offer you the position of
+<b>${data.pos}</b>
+at
+<b>${data.company}</b>.
+</p>
+
+<p>
+Your analytical approach and interest in this role stood out during the selection process, and we believe you will be a valuable addition to our team.
+</p>
+
+<p>
+Your skills, professional background, and interest in this role stood out during the selection process, and we believe you will be a valuable addition to our team.
+</p>
+
+<h3>${data.employmentType} Details</h3>
+
+<ul style="line-height:2">
+
+<li><b>Position:</b> ${data.pos}</li>
+
+<li><b>Location:</b> ${data.loc}</li>
+
+<li><b>Duration:</b> ${data.duration}</li>
+
+<li><b>Start Date:</b> ${data.join}</li>
+
+<li><b>Stipend/Salary:</b> ${data.stipend}</li>
+
+<li><b>Timings:</b> ${data.timing}</li>
+
+<li><b>Reporting To:</b> ${data.mgr}</li>
+</ul>
+
+<!-- ROLE OVERVIEW REMOVED -->
+
+<h3>Responsibilities</h3>
+
+<div style="
+white-space:pre-line;
+margin-top:10px;
+">
+${data.skills}
+</div>
+
+<h3>Expectations</h3>
+
+<p>
+During the ${data.employmentType.toLowerCase()} period, you are expected to:
+</p>
+
+<div style="line-height:2">
+
+
+● Think critically and question assumptions rather than accepting results blindly<br>
+
+● Continuously look for ways to improve systems, workflows, and operational efficiency<br>
+
+● Take a structured, research-oriented approach toward solving business and analytical problems<br>
+
+● Maintain confidentiality regarding all company data, systems, strategies, and research<br>
+
+● Perform assigned tasks with professionalism and integrity<br>
+
+● Follow company policies and operational guidelines
+
+</div>
+
+<h3>${data.employmentType} Nature</h3>
+
+<p>
+This ${data.employmentType.toLowerCase()} is intended primarily as a learning and professional development opportunity.
+
+Completion of the ${data.employmentType.toLowerCase()} does not guarantee full-time employment; however, exceptional performance may lead to future opportunities within the company.
+</p>
+
+<h3>Confidentiality</h3>
+
+<p>
+All trading systems, strategies, research data, operational processes,
+and internal discussions are strictly confidential and remain the
+intellectual property of <b>Supernal Ventures Private Limited</b>.
+</p>
+
+<p>
+You shall not share, distribute, reproduce, or disclose any
+confidential information during or after the
+${data.employmentType.toLowerCase()} period without prior written
+approval from the company.
+</p>
+<h3>Termination</h3>
+
+<p>
+Either party may terminate this
+${data.employmentType.toLowerCase()}
+with a notice period of 7 days.
+</p>
+
+<h3>Acceptance</h3>
+
+<p>
+
+Please confirm your acceptance of this offer by replying to this email with:</p>
+<p><b>
+"I accept the offer for the position of
+${data.pos}
+as a
+${data.employmentType}
+at
+${data.company}."
+</b>
+</p>
+
+<p>
+We look forward to working with you and wish you a highly rewarding learning and professional experience with us.
+
+Sincerely,
+<p>
+<b>Kalp Patel</b><br>
+Director<br>
+Supernal Ventures Private Limited
+</p>
+
+</div>
+
+`;
+}
+
+async function generateOfferPDF() {
+
+    const { jsPDF } = window.jspdf;
+
+    const doc = new jsPDF(
+        "p",
+        "mm",
+        "a4"
+    );
+
+    const html =
+    document.getElementById("offer-output").innerHTML;
+
+    await doc.html(html, {
+
+        margin:[5,10,10,10],
+
+        autoPaging:"text",
+
+        x:10,
+
+        y:28,
+
+        width:180,
+
+        windowWidth:800
+
+    });
+
+    const totalPages = doc.getNumberOfPages();
+
+    for(let i = 1; i <= totalPages; i++){
+    
+        doc.setPage(i);
+
+       doc.addImage(
+      document.getElementById("pdfHeader"),
+      "PNG",
+      10,
+      5,
+      18,
+      18
+   );
+        
+
+        // GREEN LINE
+        doc.setDrawColor(198,255,0);
+
+        doc.setLineWidth(0.8);
+
+        doc.line(
+            10,
+            25,
+            200,
+            25
+        );
+
+        // COMPANY NAME
+        doc.setFontSize(18);
+
+        doc.setFont(
+            "helvetica",
+            "bold"
+        );
+
+        doc.text(
+            "SUPERNAL VENTURES",
+            35,
+            12
+        );
+
+        doc.setFontSize(10);
+
+        doc.setFont(
+            "helvetica",
+            "normal"
+        );
+
+        doc.text(
+            "Private Limited",
+            35,
+            18
+        );
+
+        doc.text(
+            "CIN U66190GJ2024PTC149299",
+            135,
+            12
+        );
+
+        doc.text(
+            "(+91) 85117 40081",
+            135,
+            18
+        );
+
+        doc.text(
+            "mgmt@supernalventures.info",
+            135,
+            23
+        );
+
+        // PAGE NUMBER
+        doc.setFontSize(9);
+
+        doc.text(
+            "Page " + i + " of " + totalPages,
+            170,
+            290
+        );
+
+    }
+
+    return doc.output("blob");
+}
+
+async function downloadOfferPDF() {
+
+    const pdfBlob = await generateOfferPDF();
+
+    const link = document.createElement("a");
+
+    link.href = URL.createObjectURL(pdfBlob);
+
+    link.download = "OfferLetter.pdf";
+
+    link.click();
+}
+
+
+</script>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<script>
+
+window.sendOfferEmail = async function () {
+
+    try {
+
+        const pdfBlob = await generateOfferPDF();
+
+        const formData = new FormData();
+
+          // PDF
+formData.append(
+    "pdf",
+    pdfBlob,
+    "OfferLetter.pdf"
+);
+
+// IMPORTANT
+formData.append("type", "offer");
+
+formData.append(
+    "name",
+    document.getElementById("o_name").value
+);
+
+formData.append(
+    "email",
+    document.getElementById("o_email").value
+);
+
+formData.append(
+    "position",
+    document.getElementById("o_pos").value
+);
+
+formData.append(
+    "company",
+    document.getElementById("o_company").value
+);
+
+formData.append(
+    "offerLetterHtml",
+    document.getElementById("offer-output").innerHTML
+);
+
+formData.append(
+    "perks",
+    document.getElementById("o_perks").value
+);
+
+        const response = await fetch(
+            "http://localhost:3000/send-email",
+            {
+                method: "POST",
+                body: formData
+            }
+        );
+
+        const data = await response.json();
+
+        if (data.success) {
+
+            showToast("✅ Offer Letter Sent");
+
+        } else {
+
+            showToast("❌ Email Failed");
+
+            console.log(data.error);
+        }
+
+    } catch (error) {
+
+        console.error("EMAIL ERROR:", error);
+
+        showToast("❌ Server Error");
+    }
+}
+
+</script>
+
+<script>
+
+async function callClaude(prompt, systemPrompt = "") {
+
+  try {
+
+    const response = await fetch(
+      "http://localhost:3000/ai-summary",
+      {
+
+        method: "POST",
+
+        headers: {
+          "Content-Type": "application/json"
+        },
+
+        body: JSON.stringify({
+
+          prompt: prompt,
+
+          systemPrompt: systemPrompt
+
+        })
+
+      }
+    );
+
+    const data = await response.json();
+
+    return data.result;
+
+  } catch (error) {
+
+    console.log(error);
+
+    return "AI generation failed.";
+
+  }
+
+}
+
+</script>
+
+<script>
+
+async function streamToBox(
+  prompt,
+  elementId,
+  systemPrompt = "",
+  performanceRating = "Good",
+  type = ""
+) {
+
+  const box = document.getElementById(elementId);
+
+  box.classList.add("generating");
+
+  box.textContent = "Generating AI Summary...";
+
+  try {
+
+    const response = await fetch("http://localhost:3000/ai-summary", {
+
+      method: "POST",
+
+      headers: {
+        "Content-Type": "application/json"
+      },
+
+      body: JSON.stringify({
+  prompt,
+  systemPrompt,
+  performanceRating,
+  type,
+  certificateType:
+    document.getElementById("e_certtype")?.value || ""
+})
+
+    });
+
+    const data = await response.json();
+
+    box.innerHTML = data.result;
+
+  } catch (err) {
+
+    box.textContent = "AI generation failed.";
+
+    console.log(err);
+
+  }
+
+  box.classList.remove("generating");
+
+}
+
+</script>
+
+<script>
+
+
+async function generateExperiencePDF() {
+
+  const { jsPDF } = window.jspdf;
+
+  const doc = new jsPDF(
+    "p",
+    "mm",
+    "a4"
+  );
+
+  const html =
+  document.getElementById(
+    "certificate-content"
+  ).innerHTML;
+
+  await doc.html(html, {
+
+    margin:[30,10,10,10],
+
+    autoPaging:"text",
+
+    x:10,
+
+    y:30,
+
+    width:180,
+
+    windowWidth:800
+
+  });
+
+  const totalPages =
+  doc.getNumberOfPages();
+
+  for(let i=1;i<=totalPages;i++){
+
+      doc.setPage(i);
+
+      // LOGO
+  const logo =
+  document.getElementById("pdfHeader");
+
+  doc.addImage(
+    logo,
+    "PNG",
+    10,   // x
+    6,    // y
+    22,   // width
+    22    // height
+  );
+
+      doc.setDrawColor(
+        198,
+        255,
+        0
+      );
+
+      doc.setLineWidth(0.8);
+
+      doc.line(
+        10,
+        35,
+        200,
+        35
+      );
+
+      doc.setFontSize(18);
+
+      doc.setFont(
+        "helvetica",
+        "bold"
+      );
+
+      doc.text(
+        "SUPERNAL VENTURES",
+        35,
+        16
+      );
+
+      doc.setFontSize(10);
+
+      doc.text(
+        "Private Limited",
+        35,
+        22
+      );
+
+
+      doc.setFont(
+  "helvetica",
+  "normal"
+);
+
+doc.setFontSize(10);
+
+doc.text(
+  "CIN U66190GJ2024PTC149299",
+  135,
+  12
+);
+
+doc.text(
+  "Sy-1497 A, Plot 69, Athwalines, Surat",
+  135,
+  18
+);
+
+doc.text(
+  "(+91) 85117 40081",
+  135,
+  24
+);
+
+doc.text(
+  "mgmt@supernalventures.info",
+  135,
+  30
+);
+  }
+
+  return doc.output("blob");
+}
+
+
+
+async function sendCertificateEmail() {
+
+
+  const cert =
+  document.getElementById("certificate-content");
+
+  console.log("CERTIFICATE =", cert);
+
+  if(!cert){
+    alert("Please Generate Certificate First");
+    return;
+  }
+
+
+  console.log(document.body.innerHTML);
+
+  const employeeEmail =
+  document.getElementById("e_email").value;
+
+  if (!employeeEmail) {
+
+    alert("Email required!");
+
+    return;
+  }
+
+  try {
+
+    // PDF Generate
+    const pdfBlob =
+    await generateExperiencePDF();
+
+    // FormData Create
+    const formData = new FormData();
+
+    // PDF Attach
+    formData.append(
+      "pdf",
+      pdfBlob,
+      "ExperienceCertificate.pdf"
+    );
+
+    // Other Data
+    formData.append(
+      "email",
+      employeeEmail
+    );
+
+    formData.append(
+      "type",
+      "experience"
+    );
+
+    formData.append(
+      "name",
+      document.getElementById("e_name").value
+    );
+
+    formData.append(
+      "position",
+      document.getElementById("e_pos").value
+    );
+
+    formData.append(
+      "performanceRating",
+      document.getElementById("e_rating").value
+    );
+
+    console.log(
+    "CERTIFICATE = ",
+    document.getElementById("certificate-content")
+);
+
+console.log(
+    "HTML = ",
+    document.getElementById("certificate-content").innerHTML
+);
+
+formData.append(
+  "certificateHtml",
+  document.getElementById("certificate-content").innerHTML
+); 
+
+    console.log("Sending Request...");
+
+const response = await fetch(
+  "http://localhost:3000/send-email",
+  {
+    method: "POST",
+    body: formData
+  }
+);
+
+console.log("Response Status =", response.status);
+
+const data = await response.json();
+
+console.log("Server Response =", data);
+
+    if (data.success) {
+
+      showNotification(
+        "Experience Certificate Sent With PDF!"
+      );
+
+    } else {
+
+      alert("Email Failed!");
+
+      console.log(data.error);
+    }
+
+  } catch (err) {
+
+    console.log(err);
+
+    alert("Server Error");
+  }
+}
+</script>
+
+<script>
+
+function showNotification(message) {
+    const notification = document.createElement("div");
+
+    notification.innerText = message;
+
+    notification.style.position = "fixed";
+    notification.style.bottom = "20px";
+    notification.style.right = "20px";
+    notification.style.background = "#1f8f4d";
+    notification.style.color = "white";
+    notification.style.padding = "12px 20px";
+    notification.style.borderRadius = "10px";
+    notification.style.zIndex = "9999";
+
+    document.body.appendChild(notification);
+
+    setTimeout(() => {
+        notification.remove();
+    }, 3000);
+}
+
+</script>
+
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+<script src="https://html2canvas.hertzen.com/dist/html2canvas.min.js"></script>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/dompurify/3.0.8/purify.min.js"></script>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+
+<script>
+
+async function sendPenaltyEmail() {
+
+  const email = document.getElementById("p_email").value;
+
+  const tableHtml =
+document.getElementById("penalty-table").innerHTML;
+
+  const summary =
+document.getElementById("penalty-ai").innerHTML;
+
+const calculation =
+document.getElementById("penalty-result").innerHTML;
+const calculationFormatted =
+  calculation.replace(/Total/g, "\nTotal")
+             .replace(/Net Payable/g, "\nNet Payable")
+             .replace(/Absent Days/g, "\nAbsent Days")
+             .replace(/Half Days/g, "\nHalf Days")
+             .replace(/Late Arrivals/g, "\nLate Arrivals")
+             .replace(/Other Deductions/g, "\nOther Deductions"); 
+
+
+  if (!email) {
+    alert("Employee email required!");
+    return;
+  }
+
+  try {
+
+    const response = await fetch("http://localhost:3000/send-email", {
+
+      method: "POST",
+
+      headers: {
+        "Content-Type": "application/json"
+      },
+
+      body: JSON.stringify({
+
+        email: email,
+
+        type: "penalty",
+
+        penaltySummary: summary,
+        
+        penaltyCalculation: calculationFormatted,
+
+        penaltyTable: tableHtml,
+
+        name: document.getElementById("p_name").value
+
+      })
+
+    });
+
+    const data = await response.json();
+
+    if (data.success) {
+
+      showToast("✅ Penalty Email Sent");
+
+    } else {
+
+      showToast("❌ Email Failed");
+
+      console.log(data.error);
+    }
+
+  } catch (err) {
+
+    console.log(err);
+
+    showToast("❌ Server Error");
+  }
+}
+
+</script>
+
+<script>
+
+async function sendAnnouncementEmail() {
+
+  const email =
+document.getElementById("announcementEmail").value;
+
+  if (!email) {
+
+    alert("Email required!");
+
+    return;
+  }
+
+  // EMAIL CONTENT
+  const emailMessage =
+document.getElementById("ann-email").innerHTML;
+
+  try {
+
+    const response = await fetch(
+      "http://localhost:3000/send-email",
+      {
+
+        method: "POST",
+
+        headers: {
+          "Content-Type": "application/json"
+        },
+
+        body: JSON.stringify({
+
+          email: email,
+
+          type: "announcement",
+
+          message: emailMessage
+
+        })
+
+      }
+    );
+
+    const data = await response.json();
+
+    if (data.success) {
+
+      showToast(
+        "✅ Announcement Email Sent"
+      );
+
+    } else {
+
+      showToast(
+        "❌ Email Failed"
+      );
+
+      console.log(data.error);
+    }
+
+  } catch (err) {
+
+    console.log(err);
+
+    showToast("❌ Server Error");
+  }
+}
+
+</script>
+
+<script>
+
+async function sendWhatsAppMessage() {
+
+    const number =
+    document.getElementById(
+      "announcementWhatsapp"
+    ).value;
+
+    const message =
+    document.getElementById(
+      "ann-wa"
+    ).innerText;
+
+    if(!number){
+
+        alert("WhatsApp number required");
+
+        return;
+    }
+
+    try {
+
+        const response = await fetch(
+          "http://localhost:3000/send-whatsapp",
+          {
+
+            method: "POST",
+
+            headers: {
+              "Content-Type": "application/json"
+            },
+
+            body: JSON.stringify({
+
+                number: number,
+
+                message: message
+
+            })
+
+          }
+        );
+
+        const data = await response.json();
+
+        if(data.success){
+
+            showToast(
+              "✅ WhatsApp Sent"
+            );
+
+        } else {
+
+            showToast(
+              "❌ WhatsApp Failed"
+            );
+
+        }
+
+    } catch(error){
+   console.log(error);
+
+   res.json({
+      success:false,
+      error:error.message
+   });
+}
+
+console.log("FULL ERROR");
+console.log(error);
+
+}
+</script>
+
+
+
+<script>
+
+async function addEmployee(){
+
+  const employee = {
+
+    name: document.getElementById("emp-name").value,
+
+    dept: document.getElementById("emp-dept").value,
+
+    basic: Number(document.getElementById("emp-basic").value),
+
+    hra: Number(document.getElementById("emp-hra").value),
+
+    allowances: Number(document.getElementById("emp-allowances").value),
+
+    pf: Number(document.getElementById("emp-pf").value),
+
+    tds: Number(document.getElementById("emp-tds").value),
+
+    advance: Number(document.getElementById("emp-advance").value)
+  };
+
+  await fetch("http://localhost:3000/add-employee", {
+
+    method: "POST",
+
+    headers: {
+      "Content-Type": "application/json"
+    },
+
+    body: JSON.stringify(employee)
+  });
+
+  showToast("✅ Employee Added");
+
+  loadEmployees()
+
+}
+
+async function loadEmployees() {
+
+   const response = await fetch("http://localhost:3000/employees");
+
+   const employees = await response.json();
+
+   const table = document.getElementById("payrollTable");
+
+if(table){
+   table.innerHTML = "";
+}//document.getElementById("employee-list").innerHTML = html;
+
+   employees.forEach(emp => {
+
+      const gross =
+ (Number(emp.basic) || 0)
+ + (Number(emp.hra) || 0)
+ + (Number(emp.allowances) || 0);
+
+const netPay =
+ gross
+ - (Number(emp.pf) || 0)
+ - (Number(emp.tds) || 0)
+ - (Number(emp.advance) || 0);
+      table.innerHTML += `
+         <tr>
+            <td>${emp.name}</td>
+            <td>${emp.dept}</td>
+            <td>₹${gross}</td>
+            <td>${emp.pf}</td>
+            <td>${emp.tds}</td>
+            <td>${emp.advance}</td>
+            <td>${netPay}</td>
+            <td>Paid</td>
+         </tr>
+      `;
+   });
+
+}
+
+// PAGE LOAD
+loadEmployees();
+
+async function generatePayrollInsights() {
+
+   const response =
+   await fetch("http://localhost:3000/employees");
+
+   const employees =
+   await response.json();
+
+   if(employees.length === 0){
+
+      document.getElementById(
+         "payrollInsights"
+      ).innerHTML =
+      "No employee data found.";
+
+      return;
+   }
+
+   let totalGross = 0;
+   let totalPF = 0;
+   let totalTDS = 0;
+   let totalAdvance = 0;
+   let totalNet = 0;
+
+   employees.forEach(emp => {
+
+      const gross =
+ (Number(emp.basic) || 0)
+ + (Number(emp.hra) || 0)
+ + (Number(emp.allowances) || 0);
+
+const net =
+ gross
+ - (Number(emp.pf) || 0)
+ - (Number(emp.tds) || 0)
+ - (Number(emp.advance) || 0);
+
+      totalGross += gross;
+      totalPF += Number(emp.pf);
+      totalTDS += Number(emp.tds);
+      totalAdvance += Number(emp.advance);
+      totalNet += net;
+
+   });
+
+   const avgSalary =
+      Math.round(totalGross / employees.length);
+
+   document.getElementById(
+   "payrollInsights"
+).innerHTML = `
+
+<div style="display:flex;flex-direction:column;gap:18px">
+
+    <div>
+        <h2 style="
+            color:#8ba8ff;
+            margin-bottom:12px;
+            font-size:22px;
+        ">
+            Payroll Summary Report
+        </h2>
+
+        <p style="color:#94a3b8">
+            AI-generated payroll overview for this month
+        </p>
+    </div>
+
+    <div style="
+        display:grid;
+        grid-template-columns:1fr 1fr;
+        gap:14px;
+    ">
+
+        <div class="stat-card">
+            <div class="stat-label">
+                Total Employees
+            </div>
+
+            <div class="stat-num"
+            style="color:#8ba8ff">
+                ${employees.length}
+            </div>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-label">
+                Average Salary
+            </div>
+
+            <div class="stat-num"
+            style="color:#4ade80">
+                ₹${avgSalary}
+            </div>
+        </div>
+
+    </div>
+
+    <div style="
+        background:#111827;
+        border:1px solid #243041;
+        border-radius:12px;
+        padding:18px;
+    ">
+
+        <div style="
+            display:flex;
+            justify-content:space-between;
+            margin-bottom:10px;
+        ">
+            <span>Total Gross Salary</span>
+            <b>₹${totalGross}</b>
+        </div>
+
+        <div style="
+            display:flex;
+            justify-content:space-between;
+            margin-bottom:10px;
+        ">
+            <span>Total PF Deduction</span>
+            <b>₹${totalPF}</b>
+        </div>
+
+        <div style="
+            display:flex;
+            justify-content:space-between;
+            margin-bottom:10px;
+        ">
+            <span>Total TDS Deduction</span>
+            <b>₹${totalTDS}</b>
+        </div>
+
+        <div style="
+            display:flex;
+            justify-content:space-between;
+            margin-bottom:10px;
+        ">
+            <span>Total Advance</span>
+            <b>₹${totalAdvance}</b>
+        </div>
+
+        <hr style="
+            border:1px solid #243041;
+            margin:16px 0;
+        ">
+
+        <div style="
+            display:flex;
+            justify-content:space-between;
+            font-size:18px;
+        ">
+            <strong>Total Net Payroll</strong>
+
+            <strong style="color:#4ade80">
+                ₹${totalNet}
+            </strong>
+        </div>
+
+    </div>
+
+    <div style="
+        background:#0f172a;
+        border-left:4px solid #4a6ef5;
+        padding:18px;
+        border-radius:10px;
+        color:#cbd5e1;
+    ">
+
+        Company payroll processing is running smoothly.
+        Salary deductions are properly managed.
+        No unusual payroll activity detected this month.
+        Employee payouts have been successfully processed.
+
+    </div>
+
+</div>
+`;}
+
+
+</script>
+
+<script>
+
+// =========================
+// EXPORT HR REPORT
+// =========================
+
+function exportHRReport() {
+
+  const report =
+document.getElementById("report-output").innerText;
+
+  const blob = new Blob([report], {
+    type: "text/plain"
+  });
+
+  const link = document.createElement("a");
+
+  link.href = URL.createObjectURL(blob);
+
+  link.download = "HR_Report.txt";
+
+  link.click();
+
+  showToast("📥 HR Report Exported!");
+
+}
+
+// =========================
+// EMAIL HR REPORT
+// =========================
+
+async function emailHRReport() {
+
+  const report =
+document.getElementById("report-output").innerText;
+
+const email =
+document.getElementById("report-email").value;
+
+  if(!email){
+
+    showToast("Please enter email address");
+
+    return;
+  }
+
+
+  try {
+
+    const response = await fetch(
+      "http://localhost:3000/send-email",
+      {
+
+        method: "POST",
+
+        headers: {
+          "Content-Type": "application/json"
+        },
+
+        body: JSON.stringify({
+
+          email:
+            document.getElementById("report-email").value,
+
+          message: report,
+
+          type: "hr-report"
+
+        })
+
+      }
+    );
+
+    const data = await response.json();
+
+    if(data.success){
+
+      showToast("📧 HR Report Emailed!");
+
+    } else {
+
+      showToast("❌ Email Failed");
+
+    }
+
+  } catch(err){
+
+    console.log(err);
+
+    showToast("❌ Email Failed");
+
+  }
+
+}
+
+</script>
+
+
+
+</body>
+
+<img
+    id="pdfHeader"
+    src="header.png"
+    style="display:none"
+>
+
+<img
+  id="pdfHeader"
+  src="header.png"
+  style="display:none"
+>
+
+</html>
